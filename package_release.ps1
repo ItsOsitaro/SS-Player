@@ -105,6 +105,14 @@ if (-not (Test-Path $ytdlpDest) -and (Test-Path $ytdlpSrc)) {
     Copy-Item -Path $ytdlpSrc -Destination $ytdlpDest -Force
 }
 
+# Bundle vulkan-1.dll (required by libmpv-2.dll on laptops without Vulkan GPU runtime preinstalled)
+$vulkanDest = Join-Path $distDir "vulkan-1.dll"
+$vulkanSys = Join-Path $env:SystemRoot "System32\vulkan-1.dll"
+if (-not (Test-Path $vulkanDest) -and (Test-Path $vulkanSys)) {
+    Copy-Item -Path $vulkanSys -Destination $vulkanDest -Force
+    Write-Host "  -> Bundled vulkan-1.dll for libmpv compatibility on clean Windows PCs." -ForegroundColor Green
+}
+
 $assetsSrc = Join-Path $projectRoot "assets"
 $assetsDest = Join-Path $distDir "assets"
 if (-not (Test-Path $assetsDest) -and (Test-Path $assetsSrc)) {

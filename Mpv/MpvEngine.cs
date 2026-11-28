@@ -153,6 +153,9 @@ public sealed class MpvEngine : IDisposable
 
     // ── Initialization ─────────────────────────────────────────────────
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool SetDllDirectory(string lpPathName);
+
     public bool TryInitialize(out string errorMessage)
     {
         errorMessage = string.Empty;
@@ -168,6 +171,12 @@ public sealed class MpvEngine : IDisposable
 
         try
         {
+            // Ensure Windows resolves libmpv-2.dll and bundled side-by-side native deps (e.g. vulkan-1.dll)
+            // from AppContext.BaseDirectory regardless of caller working directory (e.g. "Open With").
+            SetDllDirectory(AppContext.BaseDirectory);
+            NativeLibrary.TryLoad(dllPath, typeof(MpvEngine).Assembly,
+                DllImportSearchPath.ApplicationDirectory | DllImportSearchPath.System32, out _);
+
             CleanOldLogs();
 
             _handle = mpv_create();
