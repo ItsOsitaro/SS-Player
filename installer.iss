@@ -2,7 +2,7 @@
 ; SS Player — Windows Installer Specification
 
 #define MyAppName "SS Player"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "SS Player Team"
 #define MyAppURL "https://github.com/ss-player"
 #define MyAppExeName "SS Player.exe"
