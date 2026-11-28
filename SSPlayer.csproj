@@ -1,0 +1,84 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>SSPlayer</RootNamespace>
+    <ApplicationIcon>assets\icon.ico</ApplicationIcon>
+    <AssemblyName>SSPlayer</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+
+    <!-- WinUI 3 / Windows App SDK -->
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>false</SelfContained>
+    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
+    <PublishReadyToRun>true</PublishReadyToRun>
+
+    <!-- Win32 interop -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- App manifest for DPI awareness -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="SSPlayer.Tests\**" />
+    <None Remove="SSPlayer.Tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Windows App SDK (WinUI 3) -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250205002" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" GeneratePathProperty="true" />
+
+    <!-- MVVM Toolkit (platform-agnostic, works with WinUI 3) -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Copy libmpv-2.dll to output directory -->
+    <Content Include="libmpv-2.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- yt-dlp.exe if present -->
+    <Content Include="yt-dlp.exe" Condition="Exists('yt-dlp.exe')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- App icons -->
+    <Content Include="assets\icon.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets\icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- Auto-generate resources.pri for unpackaged WinUI 3 CLI build -->
+  <Target Name="GeneratePriFile" AfterTargets="Build" Condition="'$(EnableCoreMrtTooling)' == 'false'">
+    <PropertyGroup>
+      <_MakePriExe Condition="'$(_MakePriExe)' == '' and '$(PkgMicrosoft_Windows_SDK_BuildTools)' != ''">$(PkgMicrosoft_Windows_SDK_BuildTools)\bin\10.0.26100.0\x64\makepri.exe</_MakePriExe>
+      <_MakePriExe Condition="'$(_MakePriExe)' == '' or !Exists('$(_MakePriExe)')">$(UserProfile)\.nuget\packages\microsoft.windows.sdk.buildtools\10.0.26100.1742\bin\10.0.26100.0\x64\makepri.exe</_MakePriExe>
+    </PropertyGroup>
+    <Exec Command="&quot;$(_MakePriExe)&quot; createconfig /cf &quot;$(IntermediateOutputPath)priconfig.xml&quot; /dq en-US /o" StandardOutputImportance="Low" />
+    <Exec Command="&quot;$(_MakePriExe)&quot; new /pr &quot;$(IntermediateOutputPath).&quot; /cf &quot;$(IntermediateOutputPath)priconfig.xml&quot; /of &quot;$(TargetDir)resources.pri&quot; /in $(AssemblyName) /o" StandardOutputImportance="Low" />
+  </Target>
+
+  <!-- Ensure XBF and PRI files are always copied to PublishDir for unpackaged deployment -->
+  <Target Name="CopyXbfAndPriToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_XbfFiles Include="$(TargetDir)**\*.xbf" />
+      <_PriFiles Include="$(TargetDir)resources*.pri" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_XbfFiles)" DestinationFiles="@(_XbfFiles->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_PriFiles)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

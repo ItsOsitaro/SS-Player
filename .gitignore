@@ -1,0 +1,51 @@
+# Build & packaging outputs
+bin/
+obj/
+dist/
+dist_installer/
+release_staging/
+publish/
+artifacts/
+
+# Native runtime binaries & large third-party tools (distributed in GitHub Releases)
+*.exe
+*.dll
+*.pdb
+*.xbf
+*.pri
+*.msix
+*.appx
+*.zip
+*.7z
+
+# Visual Studio & IDE caches
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Local runtime data, logs & secrets
+portable_data/
+logs/
+*.log
+.env
+.env.*
+config.json
+secrets.*
+*.pfx
+*.snk
+*.key
+*.pem
+
+# Internal agent tooling
+.agent/
+.agents/
+.gemini/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
