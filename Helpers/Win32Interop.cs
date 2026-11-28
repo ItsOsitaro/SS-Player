@@ -305,6 +305,37 @@ public static class Win32Interop
         }
     }
 
+    private const uint IMAGE_ICON = 1;
+    private const uint LR_LOADFROMFILE = 0x0010;
+    private const uint WM_SETICON = 0x0080;
+    private static readonly IntPtr ICON_SMALL = IntPtr.Zero;
+    private static readonly IntPtr ICON_BIG = new IntPtr(1);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr LoadImageW(IntPtr hInst, string name, uint type, int cx, int cy, uint fuLoad);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    private static extern IntPtr SendMessage(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+
+    /// <summary>
+    /// Explicitly assigns crisp 256×256 (ICON_BIG) and 32×32 (ICON_SMALL) icons
+    /// via WM_SETICON so the Windows taskbar, hover preview, and Alt+Tab never
+    /// upscale a low-res 16×16 fallback icon.
+    /// </summary>
+    public static void ApplyWindowIcons(IntPtr hwnd, string icoPath)
+    {
+        if (hwnd == IntPtr.Zero || string.IsNullOrWhiteSpace(icoPath) || !System.IO.File.Exists(icoPath))
+            return;
+
+        IntPtr bigIcon = LoadImageW(IntPtr.Zero, icoPath, IMAGE_ICON, 256, 256, LR_LOADFROMFILE);
+        if (bigIcon != IntPtr.Zero)
+            SendMessage(hwnd, WM_SETICON, ICON_BIG, bigIcon);
+
+        IntPtr smallIcon = LoadImageW(IntPtr.Zero, icoPath, IMAGE_ICON, 32, 32, LR_LOADFROMFILE);
+        if (smallIcon != IntPtr.Zero)
+            SendMessage(hwnd, WM_SETICON, ICON_SMALL, smallIcon);
+    }
+
     /// <summary>Convert a raw HWND to a WinUI WindowId for AppWindow API access.</summary>
     public static WindowId GetWindowIdFromWindow(IntPtr hwnd)
     {

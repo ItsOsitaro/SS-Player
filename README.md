@@ -54,8 +54,8 @@ Go to the [**Releases Page**](https://github.com/ItsOsitaro/SS-Player/releases/l
 
 | Format | Best For | How to Use |
 | :--- | :--- | :--- |
-| **`SS-Player-Setup-v1.0.1.exe`** | Most users (Standard Install) | Download and run the installer. Includes Start Menu shortcut & "Open With" file associations. |
-| **`SS-Player-Portable-v1.0.1-win-x64.zip`** | USB drives / No installation | Extract anywhere and run `SS Player.exe`. *(Tip: create a `portable_data` folder next to the `.exe` to keep all settings portable.)* |
+| **`SS-Player-Setup-v1.0.2.exe`** | Most users (Standard Install) | Download and run the installer. Includes Start Menu shortcut & "Open With" file associations. |
+| **`SS-Player-Portable-v1.0.2-win-x64.zip`** | USB drives / No installation | Extract anywhere and run `SS Player.exe`. *(Tip: create a `portable_data` folder next to the `.exe` to keep all settings portable.)* |
 
 > **System Requirements:** Windows 10 (19041+) or Windows 11 (64-bit). No extra codecs or runtime downloads needed — everything is included.
 

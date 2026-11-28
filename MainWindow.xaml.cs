@@ -171,6 +171,14 @@ public sealed partial class MainWindow : Window
         _mainHwnd = WindowNative.GetWindowHandle(this);
         var windowId = Win32.GetWindowIdFromWindow(_mainHwnd);
         _appWindow = AppWindow.GetFromWindowId(windowId);
+
+        string icoPath = Path.Combine(AppContext.BaseDirectory, "assets", "icon.ico");
+        if (File.Exists(icoPath))
+        {
+            _appWindow.SetIcon(icoPath);
+            Win32.ApplyWindowIcons(_mainHwnd, icoPath);
+        }
+
         ApplySafeWindowPlacement(null, null, _layoutController.RestoreWidth, _layoutController.RestoreHeight);
 
         RootGrid.ActualThemeChanged += (_, _) => OnActualThemeChanged();
